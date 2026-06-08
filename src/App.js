@@ -401,13 +401,44 @@ function Members() {
 
 function Projects({sa}) {
   const [search,setSearch]=useState("");
-  const f=PROJECTS.filter(p=>p.name.includes(search)||p.client.includes(search));
+  const [projects,setProjects]=useState(PROJECTS.map(p=>({...p})));
+  const [showForm,setShowForm]=useState(false);
+  const [form,setForm]=useState({name:"",client:"",address:"",budget:"",due:"",status:"着工準備"});
+  const nid=useRef(100);
+  const [projects,setProjects]=useState(PROJECTS.map(p=>({...p})));
+  const [showForm,setShowForm]=useState(false);
+  const [form,setForm]=useState({name:"",client:"",address:"",budget:"",due:"",status:"着工準備"});
+  const nid=useRef(100);
+  const f=projects.filter(p=>p.name.includes(search)||p.client.includes(search));
+  const addProject=()=>{
+    if(!form.name||!form.client)return;
+    nid.current++;
+    setProjects(p=>[{id:`P-0${nid.current}`,name:form.name,client:form.client,address:form.address||"未定",budget:Number(form.budget)||0,cost:0,progress:0,due:form.due||"未定",status:form.status,urgent:false},...p]);
+    setForm({name:"",client:"",address:"",budget:"",due:"",status:"着工準備"});
+    setShowForm(false);
+  };
   return (
     <div style={{display:"flex",flexDirection:"column",gap:12}}>
       <div style={{display:"flex",gap:10}}>
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder="案件名・顧客で検索..." style={{flex:1,padding:"8px 13px",borderRadius:7,border:"1px solid #e5e7eb",background:"#ffffff",color:"#1a1a2e",fontSize:13,outline:"none"}}/>
-        <button style={{padding:"8px 16px",borderRadius:7,border:"none",background:BRAND,color:"#fff",cursor:"pointer",fontWeight:700,fontSize:13}}>＋ 新規案件</button>
-      </div>
+        <button onClick={()=>setShowForm(p=>!p)} style={{padding:"8px 16px",borderRadius:7,border:"none",background:BRAND,color:"#fff",cursor:"pointer",fontWeight:700,fontSize:13}}>＋ 新規案件</button>
+      </div>{showForm&&(<div style={{background:"#ffffff",border:`1px solid ${BRAND}44`,borderRadius:12,padding:"20px",boxShadow:"0 2px 8px rgba(0,0,0,.08)"}}>
+          <div style={{fontWeight:700,fontSize:14,marginBottom:14}}>📋 新規案件登録</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:12,marginBottom:14}}>
+            {[["案件名","name","例：渋谷マンション新築"],["顧客名","client","例：〇〇不動産"],["住所","address","例：東京都渋谷区〇〇1-1-1"],["予算(万円)","budget","3000"],["工期","due","2025/12/31"]].map(([l,k,ph])=>(
+              <div key={k}><label style={{fontSize:11,color:"#6b7280",display:"block",marginBottom:3}}>{l}</label>
+                <input value={form[k]} onChange={e=>setForm(f=>({...f,[k]:e.target.value}))} placeholder={ph} style={{width:"100%",padding:"8px 11px",borderRadius:6,border:"1px solid #e5e7eb",background:"#f8f9fa",color:"#1a1a2e",fontSize:13,outline:"none",boxSizing:"border-box"}}/></div>
+            ))}
+            <div><label style={{fontSize:11,color:"#6b7280",display:"block",marginBottom:3}}>ステータス</label>
+              <select value={form.status} onChange={e=>setForm(f=>({...f,status:e.target.value}))} style={{width:"100%",padding:"8px 11px",borderRadius:6,border:"1px solid #e5e7eb",background:"#f8f9fa",color:"#1a1a2e",fontSize:13,outline:"none"}}>
+                {["着工準備","施工中","見積中","完了"].map(s=><option key={s}>{s}</option>)}
+              </select></div>
+          </div>
+          <div style={{display:"flex",gap:10,justifyContent:"flex-end"}}>
+            <button onClick={()=>setShowForm(false)} style={{padding:"8px 16px",borderRadius:7,border:"1px solid #e5e7eb",background:"transparent",color:"#6b7280",cursor:"pointer"}}>キャンセル</button>
+            <button onClick={addProject} style={{padding:"8px 18px",borderRadius:7,border:"none",background:BRAND,color:"#fff",cursor:"pointer",fontWeight:700}}>登録する</button>
+          </div>
+        </div>)}
       {f.map((p,i)=>{const sc=SC[p.status]||SC["施工中"];const pct=(p.cost/p.budget*100).toFixed(0);return(
         <div key={i} style={{background:"#ffffff",border:"1px solid #e8eaed",borderRadius:12,boxShadow:"0 1px 4px rgba(0,0,0,.06)",padding:"16px",cursor:"pointer",transition:"border-color .2s"}} onMouseEnter={e=>e.currentTarget.style.borderColor=BRAND+"66"} onMouseLeave={e=>e.currentTarget.style.borderColor="#e5e7eb"}>
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10}}>
