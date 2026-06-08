@@ -405,10 +405,7 @@ function Projects({sa}) {
   const [showForm,setShowForm]=useState(false);
   const [form,setForm]=useState({name:"",client:"",address:"",budget:"",due:"",status:"着工準備"});
   const nid=useRef(100);
-  const [projects,setProjects]=useState(PROJECTS.map(p=>({...p})));
-  const [showForm,setShowForm]=useState(false);
-  const [form,setForm]=useState({name:"",client:"",address:"",budget:"",due:"",status:"着工準備"});
-  const nid=useRef(100);
+
   const f=projects.filter(p=>p.name.includes(search)||p.client.includes(search));
   const addProject=()=>{
     if(!form.name||!form.client)return;
