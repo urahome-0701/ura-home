@@ -1,0 +1,6 @@
+content = open('src/App.js', encoding='utf-8').read()
+content = content.replace('import { useState, useRef, useCallback, useEffect } from "react";', 'import { useState, useRef, useCallback, useEffect, useMemo } from "react";')
+content = content.replace('  const isMobile = typeof window !== "undefined" && window.innerWidth <= 768;\n', '')
+content = content.replace('const msgs=chats[sel]||[];', 'const msgs=useMemo(()=>chats[sel]||[],[chats,sel]);')
+open('src/App.js', 'w', encoding='utf-8').write(content)
+print('Done!')
